@@ -15,6 +15,32 @@ from utils import (evaluate,
                    get_optimizer,
                    stablemax_cross_entropy)
 
+# Helper function to make irregular log epochs
+def make_irregular_log_epochs(num_epochs: int) -> set[int]:
+    log_epochs = set()
+
+    # 0..500 every 50
+    for e in range(0, min(num_epochs, 500) + 1, 50):
+        log_epochs.add(e)
+
+    # 500..5000 every 500
+    start = 500
+    end = min(num_epochs, 5000)
+    for e in range(start, end + 1, 500):
+        log_epochs.add(e)
+
+    # 5000..num_epochs every 5000
+    start = 5000
+    if num_epochs >= start:
+        for e in range(start, num_epochs + 1, 5000):
+            log_epochs.add(e)
+
+    # Always log beginning and end
+    log_epochs.add(0)
+    log_epochs.add(num_epochs)
+
+    return log_epochs
+
 
 torch.set_num_threads(5) 
 
@@ -73,7 +99,9 @@ else:
 loss = torch.inf
 start_time = time.time()
 model.to(device).to(train_dtype)
-for epoch in range(args.num_epochs):
+log_epochs = make_irregular_log_epochs(args.num_epochs)  # since your loop goes 0..num_epochs-1
+
+for epoch in range(args.num_epochs+1):
     #Shuffling the data should not matter for full batch GD, 
     #but it sometimes does matter because of floating point errors
     permutation = torch.randperm(all_data.size(0))
@@ -90,6 +118,7 @@ for epoch in range(args.num_epochs):
     optimizer.step()
 
     if epoch % logger.log_frequency == 0:
+    #if epoch in log_epochs:
         logger.log_metrics(
             model=model,
             epoch=epoch,
@@ -126,6 +155,8 @@ torch.save(optimizer, 'last_optimizer.pt')
 
 os.makedirs(f"loggs/{experiment_key}", exist_ok=True)
 logger.metrics_df.to_csv(f"loggs/{experiment_key}/metrics.csv", index=False)
+logger.dims_df.to_csv(f"loggs/{experiment_key}/dimensions.csv", index=False)
+
 
 with open(f"loggs/{experiment_key}/args.json", 'w') as f:
     json.dump(vars(args), f, indent=4)

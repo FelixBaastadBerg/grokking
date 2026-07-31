@@ -1,0 +1,9 @@
+signal_method,mu,y,Psi
+max_abs_slope_pre_grok,delta_t,tgrok,0.3884591120822611
+max_abs_slope_pre_grok,max_abs_slope_pre,final_acc,0.21957671957671954
+max_abs_slope_pre_grok,peak_pre,final_acc,0.05396825396825394
+max_abs_slope_pre_grok,drop_pre_to_post,final_acc,0.03650793650793648
+max_abs_slope_pre_grok,drop_pre_to_post,tgrok,-0.07545157621467025
+max_abs_slope_pre_grok,delta_t,final_acc,-0.43394210855677556
+max_abs_slope_pre_grok,peak_pre,tgrok,-0.5451012181934832
+max_abs_slope_pre_grok,max_abs_slope_pre,tgrok,-0.5565590057959118
